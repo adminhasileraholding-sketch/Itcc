@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pindah data</title>
+<style>body{font-family:system-ui,sans-serif;max-width:420px;margin:auto;padding:16px}input:not([type=checkbox]),button{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;font-size:16px}label{display:block;margin:6px 0}li{list-style:none;color:#888}li.ok{color:#087f5b}</style></head><body>
+<h2>Pindah data dari site lama</h2>
+<label>Password admin site LAMA<input type="password" id="o"></label><ul id="lo"></ul>
+<label>Password admin site BAHARU (ini)<input type="password" id="n"></label><ul id="ln"></ul>
+<label><input type="checkbox" id="s"> Tunjuk password</label>
+<label><input type="checkbox" id="r"> Ganti data sedia ada di site ini</label>
+<button id="g">Mula pindah</button><p id="m"></p>
+<script>
+const $=i=>document.getElementById(i);
+const R=[['10 aksara atau lebih',p=>p.length>=10],['Huruf besar',p=>/[A-Z]/.test(p)],['Huruf kecil',p=>/[a-z]/.test(p)],['Nombor',p=>/\d/.test(p)]];
+for(const [i,l] of [['o','lo'],['n','ln']]){const f=()=>$(l).innerHTML=R.map(([t,c])=>{const k=c($(i).value);return `<li class="${k?'ok':''}">${k?'☑':'☐'} ${t}</li>`}).join('');$(i).oninput=f;f()}
+$('s').onchange=()=>$('o').type=$('n').type=$('s').checked?'text':'password';
+const call=async body=>{const r=await fetch('/api?a=migrate',{method:'POST',headers:{'content-type':'application/json','x-admin':$('n').value},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.e);return j};
+$('g').onclick=async()=>{const m=$('m');$('g').disabled=true;m.textContent='Mengambil data...';
+try{const old=$('o').value,d=await call({old,replace:$('r').checked});let fail=0,n=0;
+for(const job of d.jobs){m.textContent=`Gambar ${++n}/${d.jobs.length}...`;try{if(!(await call({old,job})).ok)fail++}catch(e){fail++}}
+m.textContent=`Selesai. Tempahan: ${d.bk}. Dibayar: RM ${d.paid.toFixed(2)}. Resit: ${d.rc}. Gambar gagal/tiada: ${fail}.`}
+catch(e){m.textContent='Gagal: '+e.message}
+$('g').disabled=false};
+</script></body></html>
